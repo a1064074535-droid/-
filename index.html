@@ -3900,22 +3900,20 @@ window.addEventListener("DOMContentLoaded",()=>{
 
 })();
 </script>
-</body>
-</html>
 <script>
 (() => {
   const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (standalone() || !(ios || /Android/i.test(navigator.userAgent))) return;
+  if (standalone()) return;
   try { if (sessionStorage.getItem('rafiq-install-dismissed')) return; } catch {}
   let installEvent;
   const dialog = document.createElement('dialog');
   dialog.dir = 'rtl'; dialog.lang = 'ar'; dialog.setAttribute('aria-labelledby','rafiq-install-title');
   dialog.style.cssText = 'box-sizing:border-box;width:min(90vw,26rem);margin:auto;padding:1.4rem;border:1px solid #b99551;border-radius:18px;background:#123a32;color:white;text-align:right;font:16px/1.7 system-ui';
-  dialog.innerHTML = '<h2 id="rafiq-install-title" style="margin:0;font-size:1.25rem">ثبّت رفيق الذكر على جوالك</h2><p></p><button type="button" hidden>تثبيت التطبيق</button> <button type="button">لاحقًا</button>';
+  dialog.innerHTML = '<h2 id="rafiq-install-title" style="margin:0;font-size:1.25rem">ثبّت رفيق الذكر على جهازك</h2><p></p><button type="button" hidden>تثبيت التطبيق</button> <button type="button">لاحقًا</button>';
   const [install, later] = dialog.querySelectorAll('button');
   for (const b of [install,later]) b.style.cssText = 'border-radius:8px;padding:.55rem 1rem;border:0;margin:.2rem;color:#123a32;background:#f4e4bf;font:inherit';
-  function update() { install.hidden = !installEvent; dialog.querySelector('p').textContent = installEvent ? 'أضف التطبيق إلى شاشتك الرئيسية لتفتح الأذكار مباشرة.' : ios ? 'افتح الرابط في سفاري، واضغط على مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».' : 'افتح الرابط في Chrome، ثم افتح قائمة ⋮ واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'; }
+  function update() { install.hidden = !installEvent; dialog.querySelector('p').textContent = installEvent ? 'أضف التطبيق إلى شاشتك الرئيسية لتفتح الأذكار مباشرة.' : ios ? 'افتح الرابط في سفاري، واضغط على مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».' : /Firefox/i.test(navigator.userAgent) ? (/Android/i.test(navigator.userAgent) ? 'في فايرفوكس افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».' : 'افتح قائمة فايرفوكس أو شريط العنوان وابحث عن خيار إضافة الموقع كتطبيق. إذا لم يظهر، افتح هذا الرابط في Chrome للتثبيت.') : !/Android/i.test(navigator.userAgent) ? (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent) ? 'في سفاري على Mac، افتح قائمة ملف ثم اختر «إضافة إلى Dock» إذا ظهر الخيار.' : 'في Chrome، اضغط على أيقونة التثبيت في شريط العنوان أو افتح قائمة المتصفح واختر تثبيت الصفحة كتطبيق إذا ظهر الخيار.') : 'افتح الرابط في Chrome، ثم افتح قائمة ⋮ واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'; }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent=e; update(); });
   later.onclick = () => dialog.close();
   dialog.onclose = () => {try {sessionStorage.setItem('rafiq-install-dismissed','1');} catch {}};
@@ -3924,3 +3922,5 @@ window.addEventListener("DOMContentLoaded",()=>{
   document.body.append(dialog); update(); dialog.showModal();
 })();
 </script>
+</body>
+</html>
