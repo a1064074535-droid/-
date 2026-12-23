@@ -63,6 +63,11 @@ body.zen #top,body.zen #bar{display:none}
 .warn{font:500 13.5px/1.7 Tajawal,sans-serif;color:var(--mute);border-inline-start:3px solid var(--gold);padding:4px 10px;margin:12px 0}
 .err{font:700 14.5px/1.7 Tajawal,sans-serif;color:var(--jal);margin:8px 0}
 .typing::after{content:" ▍";animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+#ctl .rc{flex:0 1 auto!important;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px!important}
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.rg button{border:1.5px solid var(--line);border-radius:14px;font:700 16px/1.4 Tajawal,sans-serif;padding:8px 6px;background:var(--paper)}
+.rg .on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(min-width:700px){.rg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #rem{position:fixed;top:64px;left:50%;transform:translate(-50%,-150%);width:min(560px,94vw);background:var(--sheet);border:1.5px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 14px 6px;z-index:5;opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .45s}
 #rem.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 body.zen #rem{top:10px}
@@ -122,6 +127,7 @@ body.zen #rem{top:10px}
 <button id="b-mark" aria-label="علامة على الصفحة"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
 <button id="t-info" aria-label="الانتقال إلى صفحة أو جزء"><b id="t-s">المصحف الملوّن</b><small id="t-j"></small></button>
 <button id="b-play" aria-label="استمع للصفحة" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+<button id="b-rec" aria-label="تغيير القارئ" hidden><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
 <button id="b-night" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
 <button id="b-set" aria-label="الخط والألوان"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M6 14h6M15.5 19v-6.5a2.5 2.5 0 0 1 5 0V19M15.5 15.5h5"/></svg></button>
 <i id="prog"><u></u></i>
@@ -326,7 +332,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dat
 const step=d=>{const k=now.k+d;if(k<0||k>6235)return;const p=M.apage[k];if(p!=cur&&!(two&&p==cur+1))go(p);ayah(k,true)};$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
 async function sura(s){now={s};pick(-1);tab=0;const m=M.surahs[s-1];open('سورة '+m[0],false,'<p class="nt">جارٍ التحميل…</p>');let D;try{D=await sdata(s)}catch{body.innerHTML='<p>تعذّر تحميل البيانات.</p>';return}if(now?.s!==s)return;const d=D[0];
  const nz=[];for(let i=0;i<m[2];i++)if(M.flags[first[s]+i]!='0')nz.push(i+1);const g=[];for(const i of nz){const l=g[g.length-1],f=M.flags[first[s]+i-1];l&&l[1]==i-1&&l[2]==f?l[1]=i:g.push([i,i,f])}
- body.innerHTML=(AUD?`<div class="acts"><button class="bt go" data-h="sura" data-x="${s}">استمع للسورة كاملة</button><span class="nt">بصوت ${REC[ho.rec]?.[1]||REC[0][1]}</span></div>`:'')+`<p class="src">${m[1]?'مكية':'مدنية'}، عدد آياتها ${an(m[2])}، وترتيبها في النزول ${an(m[4])}، وتبدأ من الصفحة ${an(m[3])}</p>`+(d.name.length?`<h3>سبب التسمية</h3>${d.name.map(x=>`<p>${esc(x)}</p>`).join('')}`:'')+
+ body.innerHTML=(AUD?`<div class="acts"><button class="bt go" data-h="sura" data-x="${s}">استمع للسورة كاملة</button><button class="bt" data-rpk="1">القارئ: ${REC[ho.rec]?.[1]||REC[0][1]} ▾</button></div>`:'')+`<p class="src">${m[1]?'مكية':'مدنية'}، عدد آياتها ${an(m[2])}، وترتيبها في النزول ${an(m[4])}، وتبدأ من الصفحة ${an(m[3])}</p>`+(d.name.length?`<h3>سبب التسمية</h3>${d.name.map(x=>`<p>${esc(x)}</p>`).join('')}`:'')+
  `<h3>أسباب النزول في السورة</h3>`+(g.length?`<p class="nt">ورد في ${an(nz.length)} من آياتها سبب أو رواية نزول. اختر الآية لقراءته:</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(74px,1fr))">${g.map(x=>`<button class="${x[2]=='2'?'sah':'riw'}" data-k="${first[s]+x[0]-1}">${an(x[0])}${x[1]>x[0]?'–'+an(x[1]):''}</button>`).join('')}</div>`:'<p>لا يوجد سبب نزول خاص لهذه السورة في المصادر المعتمدة هنا.</p>')+
  (d.maq.length?`<h3>مقاصد السورة وفوائدها</h3>${d.maq.map(x=>`<div class="card">${esc(x)}</div>`).join('')}`:'')+(d.intro.length?`<h3>ما روي في نزولها</h3>${more(d.intro,entry,3)}`:'')}
 function index(){now={i:1};const T=['السور','الأجزاء','العلامات'];let h;
@@ -370,10 +376,10 @@ function stop(){if(!pl)return;clearTimeout(pl.tm);pl=null;au.pause();pick(-1);ba
 // شريط التحكم أسفل الصفحة: للمشغّل أو لوضع الإخفاء
 let hid=0,hidV=0,rev=new Set();
 const ic=(id,t,p)=>`<button data-b="${id}" aria-label="${t}"><svg viewBox="0 0 24 24">${p}</svg></button>`;
-function bar(){const e=$('ctl'),bp=$('b-play');if(bp)bp.classList.toggle('on',!!pl);if(pl){e.hidden=false;e.innerHTML=ic('prev','الآية السابقة','<path d="m9 5 7 7-7 7"/>')+ic('play',pl.on?'إيقاف مؤقت':'تشغيل',pl.on?'<path d="M8 5v14M16 5v14"/>':'<path d="M17 5v14L6 12z"/>')+ic('next','الآية التالية','<path d="m15 5-7 7 7 7"/>')+`<span>${pl.wait?'ردّد الآن: ':''}${nm(pl.k)}<small>${pl.each>1?`المرة ${an(pl.i)} من ${an(pl.each)}`:''}${pl.all>1?`${pl.each>1?'، ':''}الدورة ${an(pl.r)}${pl.all<999?' من '+an(pl.all):''}`:''}</small></span>`+ic('stop','إيقاف','<path d="M6 6h12v12H6z"/>')}
+function bar(){const e=$('ctl'),bp=$('b-play');if(bp)bp.classList.toggle('on',!!pl);if(pl){e.hidden=false;e.innerHTML=ic('prev','الآية السابقة','<path d="m9 5 7 7-7 7"/>')+ic('play',pl.on?'إيقاف مؤقت':'تشغيل',pl.on?'<path d="M8 5v14M16 5v14"/>':'<path d="M17 5v14L6 12z"/>')+ic('next','الآية التالية','<path d="m15 5-7 7 7 7"/>')+`<span>${pl.wait?'ردّد الآن: ':''}${nm(pl.k)}<small>${pl.each>1?`المرة ${an(pl.i)} من ${an(pl.each)}`:''}${pl.all>1?`${pl.each>1?'، ':''}الدورة ${an(pl.r)}${pl.all<999?' من '+an(pl.all):''}`:''}</small></span>`+`<button data-b="rec" class="rc" aria-label="تغيير القارئ">${esc((REC[ho.rec]||REC[0])[1])} ▾</button>`+ic('stop','إيقاف','<path d="M6 6h12v12H6z"/>')}
  else if(hid){e.hidden=false;e.innerHTML='<button data-b="word">أظهر كلمة</button><button data-b="aya">أظهر آية</button><button data-b="again">أخفِ</button><button data-b="ok">حفظتها</button><button data-b="end">إنهاء</button>'}
  else{e.hidden=true;e.innerHTML=''}}
-$('ctl').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;
+$('ctl').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;if(b=='rec'){recPick();return}
  if(b=='stop')stop();else if(b=='play'){pl.on=!pl.on;if(pl.on){if(pl.wait||au.ended||!au.src){pl.wait=false;next()}else au.play().catch(()=>{})}else{clearTimeout(pl.tm);au.pause()}bar()}
  else if(b=='next'||b=='prev'){clearTimeout(pl.tm);pl.wait=false;pl.i=1;pl.on=true;pl.k=Math.max(pl.a,Math.min(pl.b,pl.k+(b=='next'?1:-1)));playNow()}
  else if(b=='end')endHide();else if(b=='again'){rev.clear();hidV++;show()}
@@ -587,7 +593,12 @@ $('rem').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.d
 $('open').addEventListener('click',()=>{remStart()});
 
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const bp=$('b-play');if(AUD){bp.hidden=false;bp.onclick=()=>{if(pl){stop();return}const [a]=pageAyat(cur),[,b]=pageAyat(two&&cur<604?cur+1:cur);listen(a,b,1,1);say('تلاوة الصفحة بصوت '+(REC[ho.rec]||REC[0])[1])}}}
+function recPick(){const back=now;now={rp:1};open('اختر القارئ',false,`<div class="rg">${REC.map((r,i)=>`<button data-rp="${i}" class="${i==ho.rec?'on':''}">${r[1]}</button>`).join('')}</div><p class="nt">يتغيّر القارئ فورًا، ويبقى اختيارك محفوظًا.</p>`);recBack=back}
+let recBack=null;
+body.addEventListener('click',e=>{const b=e.target.closest('button[data-rp],button[data-rpk]');if(!b)return;if(b.dataset.rpk){recPick();return}
+ ho.rec=+b.dataset.rp;blobs.clear();saveH();say('القارئ: '+REC[ho.rec][1]);const bk=recBack;recBack=null;
+ if(pl){clearTimeout(pl.tm);pl.wait=false;pl.i=1;pl.on=true;close();playNow()}else if(bk?.s)sura(bk.s);else close()});
+{const bp=$('b-play');if(AUD){bp.hidden=false;$('b-rec').hidden=false;$('b-rec').onclick=()=>recPick();bp.onclick=()=>{if(pl){stop();return}const [a]=pageAyat(cur),[,b]=pageAyat(two&&cur<604?cur+1:cur);listen(a,b,1,1);say('تلاوة الصفحة بصوت '+(REC[ho.rec]||REC[0])[1])}}}
 window.__m={hifz,go,ayah,sura,flip,begin,at:t=>at(t),K:()=>K};
 }
 </script></body></html>
