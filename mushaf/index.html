@@ -121,6 +121,7 @@ body.zen #rem{top:10px}
 <header id="top">
 <button id="b-mark" aria-label="علامة على الصفحة"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
 <button id="t-info" aria-label="الانتقال إلى صفحة أو جزء"><b id="t-s">المصحف الملوّن</b><small id="t-j"></small></button>
+<button id="b-play" aria-label="استمع للصفحة" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
 <button id="b-night" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
 <button id="b-set" aria-label="الخط والألوان"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M6 14h6M15.5 19v-6.5a2.5 2.5 0 0 1 5 0V19M15.5 15.5h5"/></svg></button>
 <i id="prog"><u></u></i>
@@ -298,7 +299,7 @@ let now=null;
 async function ayah(k,keep){pick(k);const s=surOf[k],a=k-first[s]+1,want=k;if(!keep)tab=0;now={k};
  const T=['المعنى','النزول','الفوائد','العمل بها','اسأل'];open(ref(s,a),true,'<p class="nt">جارٍ التحميل…</p>',T);
  let D;try{D=await sdata(s)}catch{body.innerHTML='<p>تعذّر تحميل البيانات. أغلق اللوحة وحاول مرة أخرى.</p>';return}
- if(now?.k!==want)return;let h=`<div class="q">${words(text(k))}</div>${APP?`<div class="acts"><button class="bt go" data-h="one" data-x="${k}">كرّر الآية</button><button class="bt" data-h="from" data-x="${k}">استمع من هنا</button></div>`:''}`;
+ if(now?.k!==want)return;let h=`<div class="q">${words(text(k))}</div>${AUD?`<div class="acts"><button class="bt go" data-h="one" data-x="${k}">كرّر الآية</button><button class="bt" data-h="from" data-x="${k}">استمع من هنا</button></div>`:''}`;
  if(tab==0){const V=D[a].w||[];h+=`<h3>معنى الآية</h3><p>${rich(D[a].y)}</p>`;
   if(V.length)h+=`<h3>معاني الكلمات</h3><dl>${V.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`;
   if(D[a].d)h+=`<h3>شرح أوسع من تفسير السعدي</h3><p>${rich(D[a].d)}</p>`}
@@ -325,7 +326,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dat
 const step=d=>{const k=now.k+d;if(k<0||k>6235)return;const p=M.apage[k];if(p!=cur&&!(two&&p==cur+1))go(p);ayah(k,true)};$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
 async function sura(s){now={s};pick(-1);tab=0;const m=M.surahs[s-1];open('سورة '+m[0],false,'<p class="nt">جارٍ التحميل…</p>');let D;try{D=await sdata(s)}catch{body.innerHTML='<p>تعذّر تحميل البيانات.</p>';return}if(now?.s!==s)return;const d=D[0];
  const nz=[];for(let i=0;i<m[2];i++)if(M.flags[first[s]+i]!='0')nz.push(i+1);const g=[];for(const i of nz){const l=g[g.length-1],f=M.flags[first[s]+i-1];l&&l[1]==i-1&&l[2]==f?l[1]=i:g.push([i,i,f])}
- body.innerHTML=`<p class="src">${m[1]?'مكية':'مدنية'}، عدد آياتها ${an(m[2])}، وترتيبها في النزول ${an(m[4])}، وتبدأ من الصفحة ${an(m[3])}</p>`+(d.name.length?`<h3>سبب التسمية</h3>${d.name.map(x=>`<p>${esc(x)}</p>`).join('')}`:'')+
+ body.innerHTML=(AUD?`<div class="acts"><button class="bt go" data-h="sura" data-x="${s}">استمع للسورة كاملة</button><span class="nt">بصوت ${REC[ho.rec]?.[1]||REC[0][1]}</span></div>`:'')+`<p class="src">${m[1]?'مكية':'مدنية'}، عدد آياتها ${an(m[2])}، وترتيبها في النزول ${an(m[4])}، وتبدأ من الصفحة ${an(m[3])}</p>`+(d.name.length?`<h3>سبب التسمية</h3>${d.name.map(x=>`<p>${esc(x)}</p>`).join('')}`:'')+
  `<h3>أسباب النزول في السورة</h3>`+(g.length?`<p class="nt">ورد في ${an(nz.length)} من آياتها سبب أو رواية نزول. اختر الآية لقراءته:</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(74px,1fr))">${g.map(x=>`<button class="${x[2]=='2'?'sah':'riw'}" data-k="${first[s]+x[0]-1}">${an(x[0])}${x[1]>x[0]?'–'+an(x[1]):''}</button>`).join('')}</div>`:'<p>لا يوجد سبب نزول خاص لهذه السورة في المصادر المعتمدة هنا.</p>')+
  (d.maq.length?`<h3>مقاصد السورة وفوائدها</h3>${d.maq.map(x=>`<div class="card">${esc(x)}</div>`).join('')}`:'')+(d.intro.length?`<h3>ما روي في نزولها</h3>${more(d.intro,entry,3)}`:'')}
 function index(){now={i:1};const T=['السور','الأجزاء','العلامات'];let h;
@@ -346,8 +347,8 @@ const theme=()=>{const d=document.documentElement,f=TF[opt.tf]||TF[0];d.toggleAt
 const say=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
 body.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o||b.dataset.z){const o=b.dataset.o,z=b.dataset.z,d=+b.dataset.d;if(o)opt[o]=+b.dataset.v;else if(z=='fs')opt.fs=SZ[Math.max(0,Math.min(SZ.length-1,SZ.indexOf(opt.fs)+d))]??1;else opt.fz=Math.max(16,Math.min(34,opt.fz+d*2));LS.set('opt',opt);theme();show();const y=body.scrollTop;setts();body.scrollTop=y;return}if(b.dataset.p){go(+b.dataset.p);close()}else if(b.dataset.k){const k=+b.dataset.k,g=!!b.closest('.grid');go(M.apage[k]);if(g)tab=1;ayah(k,g)}else if(b.dataset.copy){const k=+b.dataset.copy,s=surOf[k],D=await sdata(s),a=k-first[s]+1;try{await navigator.clipboard.writeText(`﴿${text(k)}﴾\n[${M.surahs[s-1][0]}: ${an(a)}]\n\n${D[a].y}${['g','c'].flatMap(c=>cover(D,a,c)).filter(([,x])=>!x[2]).map(([,x])=>'\n• '+x[1]).join('')}`);say('تم النسخ')}catch{say('تعذّر النسخ على هذا الجهاز')}}};
 // ---------- الحفظ والتلاوة ----------
-const APP=location.hostname==='mushaf.local'||window.__APP===1; // الصوت والتسجيل يعملان في تطبيق الأندرويد فقط
-const REC=[['Husary_Muallim_128kbps','الحصري (المعلّم)'],['Husary_128kbps','الحصري (مرتّل)'],['Minshawy_Murattal_128kbps','المنشاوي (مرتّل)'],['Minshawy_Mujawwad_192kbps','المنشاوي (مجوّد)'],['Abdul_Basit_Murattal_192kbps','عبد الباسط (مرتّل)'],['Alafasy_128kbps','مشاري العفاسي'],['MaherAlMuaiqly128kbps','ماهر المعيقلي'],['Abdurrahmaan_As-Sudais_192kbps','عبد الرحمن السديس'],['Saood_ash-Shuraym_128kbps','سعود الشريم'],['Yasser_Ad-Dussary_128kbps','ياسر الدوسري'],['Nasser_Alqatami_128kbps','ناصر القطامي'],['Ghamadi_40kbps','سعد الغامدي'],['Muhammad_Ayyoub_128kbps','محمد أيوب'],['Hudhaify_128kbps','علي الحذيفي'],['ahmed_ibn_ali_al_ajamy_128kbps','أحمد العجمي']];
+const APP=location.hostname==='mushaf.local'||window.__APP===1,WEBAUD=!APP&&!window.claude&&location.protocol==='https:',AUD=APP||WEBAUD; // الصوت والتسجيل يعملان في تطبيق الأندرويد فقط
+const REC=[['Husary_Muallim_128kbps','الحصري (المعلّم)'],['Husary_128kbps','الحصري (مرتّل)'],['Minshawy_Murattal_128kbps','المنشاوي (مرتّل)'],['Minshawy_Mujawwad_192kbps','المنشاوي (مجوّد)'],['Abdul_Basit_Murattal_192kbps','عبد الباسط (مرتّل)'],['Alafasy_128kbps','مشاري العفاسي'],['MaherAlMuaiqly128kbps','ماهر المعيقلي'],['Abdurrahmaan_As-Sudais_192kbps','عبد الرحمن السديس'],['Saood_ash-Shuraym_128kbps','سعود الشريم'],['Yasser_Ad-Dussary_128kbps','ياسر الدوسري'],['Nasser_Alqatami_128kbps','ناصر القطامي'],['Ghamadi_40kbps','سعد الغامدي'],['Muhammad_Ayyoub_128kbps','محمد أيوب'],['Hudhaify_128kbps','علي الحذيفي'],['ahmed_ibn_ali_al_ajamy_128kbps','أحمد العجمي'],['Abdullah_Basfar_192kbps','عبد الله بصفر'],['Ali_Jaber_64kbps','علي جابر'],['Fares_Abbad_64kbps','فارس عباد'],['Mohammad_al_Tablaway_128kbps','محمد محمود الطبلاوي'],['Abu_Bakr_Ash-Shaatree_128kbps','أبو بكر الشاطري'],['Abdullaah_3awwaad_Al-Juhaynee_128kbps','عبد الله الجهني'],['Salah_Al_Budair_128kbps','صلاح البدير'],['Ahmed_Neana_128kbps','أحمد نعينع'],['Akram_AlAlaqimy_128kbps','أكرم العلاقمي'],['Khaalid_Abdullaah_al-Qahtaanee_192kbps','خالد القحطاني'],['Salaah_AbdulRahman_Bukhatir_128kbps','صلاح بو خاطر'],['Muhammad_Jibreel_128kbps','محمد جبريل'],['Mustafa_Ismail_48kbps','مصطفى إسماعيل'],['Hani_Rifai_192kbps','هاني الرفاعي'],['Ibrahim_Akhdar_32kbps','إبراهيم الأخضر']];
 const ho=Object.assign({rec:0,each:3,all:1,gap:0,speed:1},LS.get('hopt',{})),hz=Object.assign({pages:{},kh:null,log:{}},LS.get('hifz',{}));
 const saveH=()=>{LS.set('hifz',hz);LS.set('hopt',ho)};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -357,7 +358,7 @@ const nm=k=>`${M.surahs[surOf[k]-1][0]} ${an(k-first[surOf[k]]+1)}`;
 let rg=null;
 // المشغّل
 const au=new Audio();let pl=null;const blobs=new Map();
-const aurl=k=>{const s=surOf[k],a=k-first[s]+1;return `audio/${REC[ho.rec][0]}/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3`};
+const aurl=k=>{const s=surOf[k],a=k-first[s]+1;return `${WEBAUD?'https://everyayah.com/data/':'audio/'}${(REC[ho.rec]||REC[0])[0]}/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3`};
 async function blob(k){const u=aurl(k);if(blobs.has(u))return blobs.get(u);const j=(async()=>{const r=await fetch(u);if(!r.ok)throw Error('audio '+r.status);return URL.createObjectURL(await r.blob())})();blobs.set(u,j);j.catch(()=>blobs.delete(u));if(blobs.size>12){const [o,v]=blobs.entries().next().value;blobs.delete(o);v.then(x=>{if(au.src!==x)URL.revokeObjectURL(x)},()=>{})}return j}
 function listen(a,b,each,all){clearTimeout(pl?.tm);close();endHide();pl={a,b,each,all,k:a,i:1,r:1,on:true,id:Math.random()};playNow()}
 async function playNow(){const Q=pl,k=Q.k,t=Q.tick=(Q.tick||0)+1;const pg=M.apage[k];if(pg!=cur&&!(two&&pg==cur+1))go(pg);pick(k);if(opt.fs>1)document.querySelector(`#book>.pg .a[data-a="${k}"]`)?.scrollIntoView({block:'center'});bar();
@@ -369,7 +370,7 @@ function stop(){if(!pl)return;clearTimeout(pl.tm);pl=null;au.pause();pick(-1);ba
 // شريط التحكم أسفل الصفحة: للمشغّل أو لوضع الإخفاء
 let hid=0,hidV=0,rev=new Set();
 const ic=(id,t,p)=>`<button data-b="${id}" aria-label="${t}"><svg viewBox="0 0 24 24">${p}</svg></button>`;
-function bar(){const e=$('ctl');if(pl){e.hidden=false;e.innerHTML=ic('prev','الآية السابقة','<path d="m9 5 7 7-7 7"/>')+ic('play',pl.on?'إيقاف مؤقت':'تشغيل',pl.on?'<path d="M8 5v14M16 5v14"/>':'<path d="M17 5v14L6 12z"/>')+ic('next','الآية التالية','<path d="m15 5-7 7 7 7"/>')+`<span>${pl.wait?'ردّد الآن: ':''}${nm(pl.k)}<small>${pl.each>1?`المرة ${an(pl.i)} من ${an(pl.each)}`:''}${pl.all>1?`${pl.each>1?'، ':''}الدورة ${an(pl.r)}${pl.all<999?' من '+an(pl.all):''}`:''}</small></span>`+ic('stop','إيقاف','<path d="M6 6h12v12H6z"/>')}
+function bar(){const e=$('ctl'),bp=$('b-play');if(bp)bp.classList.toggle('on',!!pl);if(pl){e.hidden=false;e.innerHTML=ic('prev','الآية السابقة','<path d="m9 5 7 7-7 7"/>')+ic('play',pl.on?'إيقاف مؤقت':'تشغيل',pl.on?'<path d="M8 5v14M16 5v14"/>':'<path d="M17 5v14L6 12z"/>')+ic('next','الآية التالية','<path d="m15 5-7 7 7 7"/>')+`<span>${pl.wait?'ردّد الآن: ':''}${nm(pl.k)}<small>${pl.each>1?`المرة ${an(pl.i)} من ${an(pl.each)}`:''}${pl.all>1?`${pl.each>1?'، ':''}الدورة ${an(pl.r)}${pl.all<999?' من '+an(pl.all):''}`:''}</small></span>`+ic('stop','إيقاف','<path d="M6 6h12v12H6z"/>')}
  else if(hid){e.hidden=false;e.innerHTML='<button data-b="word">أظهر كلمة</button><button data-b="aya">أظهر آية</button><button data-b="again">أخفِ</button><button data-b="ok">حفظتها</button><button data-b="end">إنهاء</button>'}
  else{e.hidden=true;e.innerHTML=''}}
 $('ctl').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;
@@ -397,7 +398,7 @@ function range(){rg??=pageAyat(cur);const s=surOf[rg[0]],n=M.surahs[s-1][2],a=rg
  return `<h3>المقطع</h3><div class="f3">${fld('السورة',sel1('h-s',surs(),s))}${fld('من آية',sel1('h-a',o,a))}${fld('إلى آية',sel1('h-b',o,b))}</div><p><button class="bt" data-h="page">الصفحة الحالية (${an(cur)})</button></p>`}
 let quiz=null,recd=null,recUrl='';
 function hifz(){now={h:1};let h='';
- if(tab==0){if(!APP)h='<h3>الاستماع والتكرار</h3><p>التلاوة الصوتية وتسجيل صوتك يعملان في تطبيق الأندرويد «المصحف الملوّن» (الإصدار ١٫٣ وما بعده). بقية أدوات الحفظ في الخانات المجاورة تعمل هنا وفي التطبيق.</p>';
+ if(tab==0){if(!AUD)h='<h3>الاستماع والتكرار</h3><p>التلاوة الصوتية وتسجيل صوتك يعملان في تطبيق الأندرويد «المصحف الملوّن» (الإصدار ١٫٣ وما بعده). بقية أدوات الحفظ في الخانات المجاورة تعمل هنا وفي التطبيق.</p>';
   else h=range()+`<h3>القارئ</h3>${sel1('h-rec',REC.map((r,i)=>[i,r[1]]),ho.rec)}<h3>التكرار</h3><div class="f3">${fld('كل آية',sel1('h-each',[1,2,3,5,7,10,20].map(x=>[x,an(x)+(x>2&&x<11?' مرات':' مرة')]),ho.each))}${fld('المقطع كله',sel1('h-all',[...[1,2,3,5,10].map(x=>[x,an(x)+(x>2&&x<11?' مرات':' مرة')]),[999,'بلا توقف']],ho.all))}${fld('السرعة',sel1('h-speed',[[.75,'بطيئة'],[1,'عادية'],[1.25,'سريعة']],ho.speed))}</div>${fld('وقفة بعد كل آية لتردّدها',sel1('h-gap',[[0,'بدون وقفة'],[1,'بقدر الآية'],[2,'أطول من الآية']],ho.gap))}
   <p class="acts"><button class="bt go" data-h="listen">ابدأ الاستماع</button><button class="bt" data-h="dl">تنزيل المقطع للاستماع بدون إنترنت</button></p><p class="nt" id="h-dl" role="status">كل آية تستمع إليها تُحفظ في الجوال وتعمل بعدها بدون إنترنت.</p>
   <h3>سجّل تلاوتك واسمعها</h3><p class="acts"><button class="bt" data-h="rec">${recd?'أوقف التسجيل':'ابدأ التسجيل'}</button></p>${recUrl?`<audio controls src="${recUrl}"></audio>`:''}<p class="nt">يبقى التسجيل حتى تغلق التطبيق فقط، ولا يُرسل إلى أي جهة.</p>`}
@@ -422,7 +423,7 @@ body.addEventListener('change',e=>{const i=e.target.id,v=+e.target.value;if(!/^h
 body.addEventListener('click',async e=>{const b=e.target.closest('button[data-h]');if(!b)return;const c=b.dataset.h,x=+b.dataset.x;
  if(c=='page'){rg=pageAyat(cur);again()}
  else if(c=='listen')listen(rg[0],rg[1],ho.each,ho.all);
- else if(c=='one')listen(x,x,ho.each,1);else if(c=='from')listen(x,first[surOf[x]]+M.surahs[surOf[x]-1][2]-1,1,1);
+ else if(c=='one')listen(x,x,ho.each,1);else if(c=='sura')listen(first[x],first[x]+M.surahs[x-1][2]-1,1,1);else if(c=='from')listen(x,first[surOf[x]]+M.surahs[surOf[x]-1][2]-1,1,1);
  else if(c=='dl'){const [a,z]=rg,t=z-a+1;b.disabled=true;let ok=0;for(let k=a;k<=z;k++){try{const r=await fetch(aurl(k));if(!r.ok)throw 0;await r.arrayBuffer();ok++}catch{break}const m=$('h-dl');if(m)m.textContent=`نُزّلت ${an(ok)} من ${an(t)} آية`}b.disabled=false;const m=$('h-dl');if(m)m.textContent=ok==t?'اكتمل التنزيل، والمقطع يعمل الآن بدون إنترنت.':`توقف التنزيل بعد ${an(ok)} آية. تحقق من الإنترنت ثم أعد المحاولة، وسيكمل من حيث توقف.`}
  else if(c=='rec'){if(recd){recd.stop();return}try{stop();const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];recd=new MediaRecorder(s);recd.ondataavailable=v=>ch.push(v.data);recd.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(new Blob(ch,{type:recd.mimeType}));recd=null;if(now?.h&&tab==0)again()};recd.start();again()}catch{recd=null;say('لم يُسمح باستخدام الميكروفون')}}
  else if(/^hide/.test(c))startHide(+c[4]);
@@ -438,7 +439,7 @@ body.addEventListener('click',async e=>{const b=e.target.closest('button[data-h]
  else if(c=='kx'){hz.kh=null;saveH();again()}
  else if(c=='bk'){const t=JSON.stringify({mushaf:1,hifz:hz,marks,page:cur});$('h-bk').value=t;try{await navigator.clipboard.writeText(t);say('تم النسخ')}catch{say('حدّد النص وانسخه يدويًا')}}
  else if(c=='rs'){try{const d=JSON.parse($('h-bk').value);if(d.mushaf!==1||typeof d.hifz.pages!='object')throw 0;const pg={};for(const [p,v] of Object.entries(d.hifz.pages))if(+p>=1&&+p<=604&&/^\d{4}-\d\d-\d\d$/.test(v.d))pg[+p]={l:Math.max(0,Math.min(5,v.l|0)),d:v.d};hz.pages=pg;const k=d.hifz.kh;hz.kh=k?{n:Math.max(1,k.n|0),pos:Math.max(1,k.pos|0),last:/^[\d-]*$/.test(k.last)?k.last:''}:null;hz.log={};for(const [a,v] of Object.entries(d.hifz.log||{}))if(/^\d{4}-\d\d-\d\d$/.test(a))hz.log[a]=v|0;marks=(d.marks||[]).map(Number).filter(p=>p>=1&&p<=604);LS.set('marks',marks);saveH();again();say('تمت الاستعادة')}catch{say('النص غير صالح. الصق النسخة كاملة')}}});
-$('b-hifz').onclick=()=>{tab=due().length?2:APP?0:1;rg=null;pick(-1);hifz()};
+$('b-hifz').onclick=()=>{tab=due().length?2:AUD?0:1;rg=null;pick(-1);hifz()};
 
 $('b-idx').onclick=()=>{tab=0;pick(-1);index()};$('b-find').onclick=()=>{pick(-1);find()};$('b-set').onclick=()=>{pick(-1);setts()};$('t-info').onclick=()=>sura(suraAt(cur));
 $('b-mark').onclick=()=>{const i=marks.indexOf(cur);i<0?marks.push(cur):marks.splice(i,1);marks.sort((a,b)=>a-b);LS.set('marks',marks);show();say(i<0?'حُفظت العلامة':'أُزيلت العلامة')};
@@ -586,6 +587,7 @@ $('rem').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.d
 $('open').addEventListener('click',()=>{remStart()});
 
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+{const bp=$('b-play');if(AUD){bp.hidden=false;bp.onclick=()=>{if(pl){stop();return}const [a]=pageAyat(cur),[,b]=pageAyat(two&&cur<604?cur+1:cur);listen(a,b,1,1);say('تلاوة الصفحة بصوت '+(REC[ho.rec]||REC[0])[1])}}}
 window.__m={hifz,go,ayah,sura,flip,begin,at:t=>at(t),K:()=>K};
 }
 </script></body></html>
