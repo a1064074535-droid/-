@@ -1239,14 +1239,14 @@ html:not(.dark) .gold-gradient-text{-webkit-text-fill-color:transparent}
 
       <!-- Contact & Phone Copy Controls -->
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <a href="https://wa.me/966545888559" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+        <a href="https://wa.me/966550956562" target="_blank" rel="noopener noreferrer" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
           <span>💬</span>
           <span>تواصل عبر واتساب</span>
         </a>
 
         <div class="glass-card px-4 py-2 rounded-xl flex items-center gap-3 border border-amber-500/30">
           <span class="text-xs text-slate-400">رقم التواصل:</span>
-          <span id="devPhoneText" class="text-sm font-mono font-bold text-amber-300" dir="ltr">00966545888559</span>
+          <span id="devPhoneText" class="text-sm font-mono font-bold text-amber-300" dir="ltr">00966550956562</span>
           <button id="copyPhoneBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 text-xs font-bold transition">
             📋 نسخ الرقم
           </button>
@@ -3080,7 +3080,7 @@ ${v.tafsir}`;
 
       // Copy Developer Phone Number
       document.getElementById('copyPhoneBtn').addEventListener('click', () => {
-        const phone = '00966545888559';
+        const phone = '00966550956562';
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(phone).catch(() => {});
         } else {
@@ -3091,7 +3091,7 @@ ${v.tafsir}`;
           document.execCommand('copy');
           temp.remove();
         }
-        showToast('تم نسخ رقم التواصل: 00966545888559', '📋');
+        showToast('تم نسخ رقم التواصل: 00966550956562', '📋');
       });
 
       // Floating Audio Dock Play/Stop
